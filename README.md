@@ -1,78 +1,51 @@
 # 汽配维修独立站 · Auto Parts Repair Site
 
-一个汽配 DTC 独立站的单页站点，核心卖点是「配件 + 维修动画教程」：卖易损件的同时，把拆装过程做成 3 分钟以内的三维动画，降低车主动手的门槛。
+汽配 DTC 独立站：用维修教程（动画视频 + 图文指南）吸引车主，顺带销售车主自己能换的简单易损件。
+下单走 WhatsApp：客户提交订单后客服核对适配与库存，再发付款方式。
 
-A single-page DTC storefront for auto parts, built around **parts + animated repair tutorials**.
+## v2 结构（2026-12-11 重构）
 
----
-
-## 页面结构
-
-| 区块 | 内容 |
+| 页面 | 内容 |
 |---|---|
-| 首屏 | 品牌主张 + 教程视频卡片（播放入口、进度条） |
-| 维修课堂 | 主播放器 + 分镜列表，点击卡片可切换两条教程 |
-| 配件 | 4 个商品卡（轮胎 / 轮毂 / 刹车片 / 机油），含规格、价格、加购 |
-| 车型适配 | 品牌 → 车系 → 年款 三级联动，输出适配结果 |
-| 服务承诺 | 正品、发货、退换、技术支持 |
-| 页脚 | 选购 / 学习 / 支持 三栏 |
+| `index.html` | 首页：换胎视频、按症状找教程、热门教程、配件精选、适配查询 |
+| `tutorials/*.html` | 5 个教程页：换轮胎、换雨刮（动画视频+分镜跳转）、换机油机滤、换刹车片、换空调滤芯（图文） |
+| `shop.html` | 配件商城：搜索 + 类目/难度筛选 |
+| `products/*.html` | 8 个配件详情页：难度、耗时、更换周期、适配说明、配套教程 |
+| `faq.html` | 常见问题（下单、适配、退换、质保） |
+
+每页带独立 title/meta/OG 与结构化数据（VideoObject / HowTo / Product / FAQPage），
+`sitemap.xml`、`robots.txt` 已生成，教程页可被搜索引擎收录引流。
+
+## 购物车与下单
+
+购物车保存在浏览器 localStorage；提交订单时生成 WhatsApp 消息（配件清单+合计+车型+收货信息）。
+联系方式在 `assets/config.js` 的 `SITE_CONFIG.whatsapp` 一处修改。
+
+## 适配查询
+
+`assets/config.js` 的 `FITMENT` 是演示规格数据（轮胎/机油/雨刮），页面已标注「下单前人工复核」。
+接入真实适配库时替换该数据即可。
 
 ## 教程视频
 
-| 视频 | 时长 | 分辨率 | 大小 |
-|---|---|---|---|
-| `assets/video/tire-change.mp4` 更换轮胎 | 28 s | 1280×720 / 24fps | 5.6 MB |
-| `assets/video/wiper-change.mp4` 更换雨刮片 | 21 s | 1280×720 / 24fps | 3.5 MB |
+| 视频 | 时长 |
+|---|---|
+| `assets/video/tire-change.mp4` 更换轮胎 | 28 s |
+| `assets/video/wiper-change.mp4` 更换雨刮片 | 21 s |
 
-两条都是 **Blender 5.3 + EEVEE** 程序化搭建场景后渲染的，字幕、步骤条、进度提示全部烧录在画面里：
+Blender 工程在 `source/`。机油、刹车、空调滤芯的动画待补，图文指南已上线占位收录。
 
-- **换轮胎**：先松螺母 → 顶起车身 → 拆下轮胎 → 装回备胎 → 对角拧紧。用真实车型模型（见下方资产说明），演示了「为什么必须先松螺母再顶车」。
-- **更换雨刮片**：抬起雨刮臂 → 按住卡扣拆下旧片 → 对准 J 形挂钩推入新片 → 放下试刮。
+## 部署
 
-站点里主播放器与分镜列表联动，点击分镜可跳转到对应时间段。
+纯静态站点，无构建步骤（`build_site.py` 在维护者本地生成页面后提交）。
+推荐 Cloudflare Pages：连接本仓库，生产分支 `main`，构建命令留空，输出目录 `/`。
+绑定自有域名后，把生成时的站点 URL 换成正式域名重新生成 sitemap/canonical。
 
-## 目录
+## 上线前待确认
 
-```
-index.html            单页入口
-assets/site.css       样式（含响应式）
-assets/site.js        交互：播放器控制、教程切换、加购、车型联动、滚动入场
-assets/video/         成片与封面
-assets/img/           商品图与教程缩略图
-source/               Blender 工程与构建脚本（见 source/README.md）
-```
-
-## 本地预览
-
-```bash
-python -m http.server 8000
-# 打开 http://localhost:8000
-```
-
-不能直接双击 `index.html` 打开——`file://` 协议下部分浏览器会拦截视频与字体。
-
-## 部署到 GitHub Pages
-
-Settings → Pages → Source 选 `Deploy from a branch` → 分支 `main`、目录 `/ (root)` → Save。
-
-站点是纯静态资源，无需构建。
-
-## 素材与版权说明
-
-- **商品图**：AI 生成的棚拍图，仅作版式演示，正式上线需替换为实拍图。
-- **换轮胎视频中的车辆模型**：来自 `three.js` 示例库的 Ferrari 458 Spider（glTF），仅用于技术演示。**该模型未确认商用授权，正式对外发布前请替换为授权明确的家用车模型。**
-- **换雨刮视频**：风挡场景为程序化建模，不含第三方资产。
-- **品牌名 AUTOLAB、价格、参数**均为占位内容。
-
-## 源码
-
-`source/blender/` 放了两条视频的完整工程：`.blend` 场景、Python 构建脚本、车辆模型、编码脚本。
-场景是代码生成的（几何、动画、机位、字幕全部在 `build3.py` / `build4.py` 里），改参数重跑即可出新版本，
-具体命令见 [source/README.md](source/README.md)。
-
-## 待补
-
-- [ ] 更换机油机滤、更换刹车片（教程位已预留）
-- [ ] 商品数据接入真实 SKU 与库存
-- [ ] 车型适配接入真实适配数据库
-- [ ] 视频加人声讲解
+- [ ] 品牌名 AUTOLAB、8 件配件价格是否为正式售价
+- [ ] WhatsApp 号码是否为本业务客服号（`assets/config.js`）
+- [ ] 商品图为 AI 棚拍演示图，正式售卖请换实拍
+- [ ] 换轮胎视频中的车辆模型（three.js 示例 Ferrari）未确认商用授权，对外推广前替换
+- [ ] 发货时效、退换政策按实际经营情况核对 `faq.html`
+- [ ] 绑定域名后提交 sitemap 到 Google Search Console / 百度站长
