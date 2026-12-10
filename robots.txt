@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://auto-parts-repair-site.pages.dev/sitemap.xml

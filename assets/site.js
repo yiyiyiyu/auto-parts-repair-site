@@ -1,287 +1,239 @@
-/* AUTOLAB 汽配 — 交互脚本 */
+/* AUTOLAB 汽配 v2 交互 */
 (function () {
   'use strict';
-
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var CFG = window.SITE_CONFIG || { whatsapp: '' };
+  var PRODUCTS = window.PRODUCTS || {};
+  var FITMENT = window.FITMENT || {};
 
-  /* ---------- 顶部导航吸顶 ---------- */
+  function waLink(text) {
+    return 'https://wa.me/' + CFG.whatsapp + '?text=' + encodeURIComponent(text);
+  }
+  $$('[data-wa]').forEach(function (a) {
+    a.href = waLink(a.getAttribute('data-wa'));
+    a.target = '_blank';
+  });
+
+  /* nav */
   var nav = $('#nav');
-  var onScroll = function () {
-    nav.classList.toggle('is-stuck', window.scrollY > 24);
-  };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  function onScroll() { if (nav) nav.classList.toggle('is-stuck', window.scrollY > 24); }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  var burger = $('[data-burger]'), mobileMenu = $('[data-mobile-menu]');
+  if (burger && mobileMenu) burger.addEventListener('click', function () {
+    var open = mobileMenu.classList.toggle('is-open');
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
 
-  /* ---------- toast ---------- */
-  var toastEl = $('#toast');
-  var toastTimer;
+  /* toast */
+  var toastEl = $('#toast'), toastTimer;
   function toast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('is-on');
+    if (!toastEl) return;
+    toastEl.textContent = msg; toastEl.classList.add('is-on');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, 2600);
   }
 
-  /* ---------- 首屏播放器 ---------- */
-  var card = $('[data-video-card]');
-  var heroVideo = $('#heroVideo');
-  var progress = $('[data-progress]');
-  var playBtn = $('[data-play]');
-
+  /* hero video */
+  var heroVideo = $('#heroVideo'), card = $('[data-video-card]'), playBtn = $('[data-play]'), progress = $('[data-progress]');
   if (heroVideo && playBtn) {
-    playBtn.addEventListener('click', function () {
-      heroVideo.play();
-    });
+    playBtn.addEventListener('click', function () { heroVideo.play(); });
     heroVideo.addEventListener('play', function () { card.classList.add('is-playing'); });
-    heroVideo.addEventListener('pause', function () {
-      if (heroVideo.currentTime === 0 || heroVideo.ended) card.classList.remove('is-playing');
-    });
+    heroVideo.addEventListener('pause', function () { if (heroVideo.currentTime === 0 || heroVideo.ended) card.classList.remove('is-playing'); });
     heroVideo.addEventListener('timeupdate', function () {
-      if (!heroVideo.duration) return;
-      progress.style.width = (heroVideo.currentTime / heroVideo.duration) * 100 + '%';
+      if (heroVideo.duration && progress) progress.style.width = (heroVideo.currentTime / heroVideo.duration * 100) + '%';
     });
-    heroVideo.addEventListener('click', function () {
-      if (heroVideo.paused) heroVideo.play(); else heroVideo.pause();
-    });
+    heroVideo.addEventListener('click', function () { heroVideo.paused ? heroVideo.play() : heroVideo.pause(); });
   }
 
-  /* ---------- 主播放器控制条 ---------- */
-  var mainVideo0 = $('#mainVideo');
-  var mainVideo = mainVideo0;
-  var panel = $('.player-panel');
-  var bigPlay = $('[data-big-play]');
-  var toggleBtn = $('[data-toggle]');
-  var track = $('[data-track]');
-  var fill = $('[data-fill]');
-  var timeEl = $('[data-time]');
-  var PLAY_ICON = 'M8 5.5v13l11-6.5z';
-  var PAUSE_ICON = 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z';
-
-  if (mainVideo && toggleBtn) {
-    var icon = $('[data-icon]');
-    var setIcon = function (playing) {
-      var path = icon.firstElementChild;
-      path.setAttribute('d', playing ? PAUSE_ICON : PLAY_ICON);
-      icon.style.marginLeft = playing ? '0' : '3px';
-    };
-    var toggle = function () {
-      if (mainVideo.paused) mainVideo.play(); else mainVideo.pause();
-    };
-    toggleBtn.addEventListener('click', toggle);
+  /* tutorial player */
+  var video = $('#tutVideo');
+  if (video) {
+    var panel = $('[data-player]'), bigPlay = $('[data-big-play]'), toggleBtn = $('[data-toggle]'),
+        track = $('[data-track]'), fill = $('[data-fill]'), timeEl = $('[data-time]'), icon = $('[data-icon]'),
+        fsBtn = $('[data-fullscreen]'), chapters = [];
+    try { chapters = JSON.parse(video.getAttribute('data-chapters') || '[]'); } catch (e) { chapters = []; }
+    var PLAY = 'M8 5.5v13l11-6.5z', PAUSE = 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z';
+    function fmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+    function setIcon(playing) { if (icon) icon.firstElementChild.setAttribute('d', playing ? PAUSE : PLAY); }
+    function toggle() { video.paused ? video.play() : video.pause(); }
+    if (toggleBtn) toggleBtn.addEventListener('click', toggle);
     if (bigPlay) bigPlay.addEventListener('click', toggle);
-    mainVideo.addEventListener('click', toggle);
-    mainVideo.addEventListener('play', function () {
-      panel.classList.add('is-playing'); setIcon(true);
-    });
-    mainVideo.addEventListener('pause', function () {
-      panel.classList.remove('is-playing'); setIcon(false);
-    });
-    mainVideo.addEventListener('timeupdate', function () {
-      if (!mainVideo.duration) return;
-      fill.style.width = (mainVideo.currentTime / mainVideo.duration * 100) + '%';
-      timeEl.textContent = fmt(mainVideo.currentTime) + ' / ' + fmt(mainVideo.duration);
-    });
-    mainVideo.addEventListener('loadedmetadata', function () {
-      timeEl.textContent = '0:00 / ' + fmt(mainVideo.duration);
-    });
-    track.addEventListener('click', function (e) {
-      var r = track.getBoundingClientRect();
-      mainVideo.currentTime = ((e.clientX - r.left) / r.width) * mainVideo.duration;
-    });
-  }
-
-  /* ---------- 教程数据 ---------- */
-  var LESSONS = {
-    tire: {
-      src: 'assets/video/tire-change.mp4',
-      poster: 'assets/video/poster.jpg',
-      meta: '换轮胎全流程 · 5 个步骤 · 28 秒',
-      tools: ['剪式千斤顶', '断力杆', '掩车楔', '扭矩扳手'],
-      chapters: [
-        { t: 3, name: '先松螺母', time: '0:03' },
-        { t: 8, name: '顶起车身', time: '0:08' },
-        { t: 13, name: '拆下轮胎', time: '0:13' },
-        { t: 17, name: '装回备胎', time: '0:17' },
-        { t: 22, name: '对角拧紧', time: '0:22' }
-      ]
-    },
-    wiper: {
-      src: 'assets/video/wiper-change.mp4',
-      poster: 'assets/video/wiper-poster.jpg',
-      meta: '更换雨刮片 · 4 个步骤 · 21 秒',
-      tools: ['新雨刮片', '毛巾', '玻璃水'],
-      chapters: [
-        { t: 3, name: '抬起雨刮臂', time: '0:03' },
-        { t: 8, name: '拆下旧刮片', time: '0:08' },
-        { t: 13, name: '装上新刮片', time: '0:13' },
-        { t: 18, name: '放下试刮', time: '0:18' }
-      ]
-    }
-  };
-
-  var current = 'tire';
-  var chapterList = $('#chapterList');
-  var toolTags = $('#toolTags');
-  var chaptersTitle = $('#chaptersTitle');
-  var playerMeta = $('#playerMeta');
-
-  function fmt(t) {
-    t = Math.max(0, Math.floor(t || 0));
-    return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
-  }
-
-  function renderChapters(key) {
-    var L = LESSONS[key];
-    chapterList.innerHTML = '';
-    L.chapters.forEach(function (c, i) {
-      var li = document.createElement('li');
-      li.dataset.t = c.t;
-      if (i === 0) li.classList.add('is-active');
-      li.innerHTML = '<span class="ch-no">' + String(i + 1).padStart(2, '0') + '</span>' +
-        '<span class="ch-name">' + c.name + '</span>' +
-        '<span class="ch-time">' + c.time + '</span>';
-      li.addEventListener('click', function () {
-        mainVideo.currentTime = c.t;
-        mainVideo.play();
-        Array.prototype.forEach.call(chapterList.children, function (n) {
-          n.classList.remove('is-active');
-        });
-        li.classList.add('is-active');
-      });
-      chapterList.appendChild(li);
-    });
-    toolTags.innerHTML = L.tools.map(function (t) { return '<span>' + t + '</span>'; }).join('');
-  }
-
-  function loadLesson(key) {
-    var L = LESSONS[key];
-    current = key;
-    mainVideo.pause();
-    mainVideo.src = L.src;
-    mainVideo.poster = L.poster;
-    mainVideo.load();
-    playerMeta.textContent = L.meta;
-    fill.style.width = '0%';
-    timeEl.textContent = '0:00 / 0:00';
-    panel.classList.remove('is-playing');
-    if (icon) {
-      icon.firstElementChild.setAttribute('d', PLAY_ICON);
-      icon.style.marginLeft = '3px';
-    }
-    renderChapters(key);
-    Array.prototype.forEach.call(document.querySelectorAll('.lesson[data-lesson]'), function (el) {
-      el.classList.toggle('is-now', el.dataset.lesson === key);
-    });
-    mainVideo.play().catch(function () {});
-  }
-
-  if (chapterList) {
-    renderChapters('tire');
-    mainVideo.addEventListener('click', function () {});
-    Array.prototype.forEach.call(document.querySelectorAll('.lesson[data-lesson]'), function (el) {
-      el.addEventListener('click', function () {
-        if (el.dataset.lesson !== current) loadLesson(el.dataset.lesson);
-        var r = panel.getBoundingClientRect();
-        if (r.top < 0 || r.bottom > window.innerHeight) {
-          panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      });
-    });
-    mainVideo.addEventListener('timeupdate', function () {
-      var items = chapterList.children;
-      var cur = mainVideo.currentTime;
-      var L = LESSONS[current];
+    video.addEventListener('click', toggle);
+    video.addEventListener('play', function () { panel.classList.add('is-playing'); setIcon(true); });
+    video.addEventListener('pause', function () { panel.classList.remove('is-playing'); setIcon(false); });
+    video.addEventListener('loadedmetadata', function () { timeEl.textContent = '0:00 / ' + fmt(video.duration); });
+    var chBtns = $$('[data-seek]');
+    video.addEventListener('timeupdate', function () {
+      if (!video.duration) return;
+      fill.style.width = (video.currentTime / video.duration * 100) + '%';
+      timeEl.textContent = fmt(video.currentTime) + ' / ' + fmt(video.duration);
       var idx = 0;
-      for (var i = 0; i < L.chapters.length; i++) {
-        if (cur >= L.chapters[i].t - 0.15) idx = i;
-      }
-      Array.prototype.forEach.call(items, function (li, i) {
-        li.classList.toggle('is-active', i === idx);
+      chapters.forEach(function (t, i) { if (video.currentTime >= t - 0.15) idx = i; });
+      chBtns.forEach(function (b, i) { b.classList.toggle('is-active', i === idx); });
+    });
+    function seekRatio(r) { if (video.duration) video.currentTime = Math.min(1, Math.max(0, r)) * video.duration; }
+    if (track) {
+      track.addEventListener('click', function (e) { var r = track.getBoundingClientRect(); seekRatio((e.clientX - r.left) / r.width); });
+      track.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') { video.currentTime += 5; e.preventDefault(); }
+        if (e.key === 'ArrowLeft') { video.currentTime -= 5; e.preventDefault(); }
       });
+    }
+    chBtns.forEach(function (b) {
+      b.addEventListener('click', function () { video.currentTime = parseFloat(b.getAttribute('data-seek')); video.play(); });
+    });
+    if (fsBtn) fsBtn.addEventListener('click', function () {
+      var frame = $('.player-frame');
+      if (frame && frame.requestFullscreen) frame.requestFullscreen();
+      else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
     });
   }
 
-  /* ---------- 加入购物车 ---------- */
-  var count = 2;
-  var cartDot = $('.cart-dot');
+  /* cart */
+  var KEY = 'autolab_cart_v2';
+  var cart = {};
+  try { cart = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { cart = {}; }
+  Object.keys(cart).forEach(function (id) { if (!PRODUCTS[id]) delete cart[id]; });
+  var drawer = $('[data-cart-drawer]'), mask = $('[data-cart-mask]'),
+      itemsEl = $('[data-cart-items]'), emptyEl = $('[data-cart-empty]'),
+      totalEl = $('[data-cart-total]'), form = $('[data-cart-form]');
+  function cartCount() { return Object.keys(cart).reduce(function (s, id) { return s + cart[id]; }, 0); }
+  function cartTotal() { return Object.keys(cart).reduce(function (s, id) { return s + PRODUCTS[id].price * cart[id]; }, 0); }
+  function saveCart() { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} }
+  function renderCart() {
+    $$('[data-cart-count]').forEach(function (el) { el.textContent = cartCount(); });
+    if (!itemsEl) return;
+    var ids = Object.keys(cart);
+    emptyEl.style.display = ids.length ? 'none' : '';
+    form.style.display = ids.length ? '' : 'none';
+    itemsEl.innerHTML = ids.map(function (id) {
+      var p = PRODUCTS[id];
+      return '<div class="cart-item"><div><h4>' + p.name + '</h4>' +
+        '<p class="ci-price">¥' + p.price.toLocaleString() + ' / ' + p.unit + '</p>' +
+        '<div class="qty"><button type="button" data-qty="-1" data-id="' + id + '" aria-label="减少">−</button>' +
+        '<span>' + cart[id] + '</span>' +
+        '<button type="button" data-qty="1" data-id="' + id + '" aria-label="增加">+</button></div></div>' +
+        '<button type="button" class="ci-remove" data-remove="' + id + '">移除</button></div>';
+    }).join('');
+    totalEl.textContent = '¥' + cartTotal().toLocaleString();
+    $$('[data-qty]', itemsEl).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-id');
+        cart[id] += parseInt(b.getAttribute('data-qty'), 10);
+        if (cart[id] <= 0) delete cart[id];
+        saveCart(); renderCart();
+      });
+    });
+    $$('[data-remove]', itemsEl).forEach(function (b) {
+      b.addEventListener('click', function () { delete cart[b.getAttribute('data-remove')]; saveCart(); renderCart(); });
+    });
+  }
+  function openCart() { if (drawer) { drawer.classList.add('is-open'); drawer.setAttribute('aria-hidden', 'false'); mask.hidden = false; } }
+  function closeCart() { if (drawer) { drawer.classList.remove('is-open'); drawer.setAttribute('aria-hidden', 'true'); mask.hidden = true; } }
+  $$('[data-open-cart]').forEach(function (b) { b.addEventListener('click', openCart); });
+  $$('[data-close-cart]').forEach(function (b) { b.addEventListener('click', closeCart); });
+  if (mask) mask.addEventListener('click', closeCart);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCart(); });
   $$('[data-add]').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      count += 1;
-      if (cartDot) cartDot.textContent = count;
-      btn.textContent = '已加入';
-      btn.classList.add('is-done');
-      toast('已加入购物车 · 共 ' + count + ' 件');
-      setTimeout(function () {
-        btn.textContent = '加入购物车';
-        btn.classList.remove('is-done');
-      }, 1800);
+      var id = btn.getAttribute('data-add');
+      cart[id] = (cart[id] || 0) + 1;
+      saveCart(); renderCart();
+      btn.textContent = '已加入'; btn.classList.add('is-done');
+      toast('已加入购物车：' + PRODUCTS[id].name);
+      setTimeout(function () { btn.textContent = '加入购物车'; btn.classList.remove('is-done'); }, 1600);
     });
   });
+  if (form) form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var fd = new FormData(form);
+    var car = (fd.get('car') || '').trim(), name = (fd.get('name') || '').trim(),
+        phone = (fd.get('phone') || '').trim(), addr = (fd.get('addr') || '').trim();
+    if (!car) { toast('先填车型，客服要核对适配'); return; }
+    if (!name || !phone || !addr) { toast('收货人、手机号、地址都要填'); return; }
+    var lines = ['你好，我想下单：'];
+    Object.keys(cart).forEach(function (id) {
+      var p = PRODUCTS[id];
+      lines.push('· ' + p.name + ' × ' + cart[id] + '（¥' + (p.price * cart[id]).toLocaleString() + '）');
+    });
+    lines.push('合计：¥' + cartTotal().toLocaleString() + '（运费待确认）');
+    lines.push('车型：' + car);
+    lines.push('收货：' + name + ' ' + phone);
+    lines.push('地址：' + addr);
+    lines.push('请先帮我核对适配和库存，确认后再发付款方式。');
+    window.open(waLink(lines.join('\n')), '_blank');
+  });
+  renderCart();
 
-  /* ---------- 车型联动 ---------- */
-  var MODELS = {
-    '大众': ['朗逸', '速腾', '途观 L', '帕萨特'],
-    '丰田': ['卡罗拉', '凯美瑞', 'RAV4 荣放', '汉兰达'],
-    '本田': ['思域', '雅阁', 'CR-V', '飞度'],
-    '比亚迪': ['秦 PLUS', '宋 PLUS', '汉', '海豹'],
-    '特斯拉': ['Model 3', 'Model Y'],
-    '宝马': ['3 系', '5 系', 'X3']
-  };
-  var YEARS = ['2026', '2025', '2024', '2023', '2022', '2021 及更早'];
-
-  var fitBrand = $('#fitBrand');
-  var fitModel = $('#fitModel');
-  var fitYear = $('#fitYear');
-  var fitForm = $('#fitForm');
-  var fitResult = $('#fitResult');
-
-  if (fitBrand) {
-    fitBrand.addEventListener('change', function () {
-      fitModel.innerHTML = '<option value="">选择车系</option>';
-      (MODELS[fitBrand.value] || []).forEach(function (m) {
-        var o = document.createElement('option');
-        o.textContent = m;
-        fitModel.appendChild(o);
+  /* shop filters */
+  var grid = $('[data-product-grid]');
+  if (grid) {
+    var search = $('[data-shop-search]'), countEl = $('[data-shop-count]'), noneEl = $('[data-shop-none]');
+    var curCat = '全部', curDiff = '全部难度';
+    function applyFilter() {
+      var q = (search.value || '').trim().toLowerCase(), shown = 0;
+      $$('[data-product-card]', grid).forEach(function (card) {
+        var ok = (curCat === '全部' || card.getAttribute('data-cat') === curCat) &&
+                 (curDiff === '全部难度' || card.getAttribute('data-difficulty') === curDiff) &&
+                 (!q || card.getAttribute('data-name').toLowerCase().indexOf(q) > -1 || card.textContent.toLowerCase().indexOf(q) > -1);
+        card.style.display = ok ? '' : 'none';
+        if (ok) shown++;
       });
-      if (!fitBrand.value) fitModel.innerHTML = '<option value="">选择车系</option>';
+      countEl.textContent = '共 ' + shown + ' 件配件';
+      noneEl.hidden = shown > 0;
+    }
+    $$('[data-filter-cat]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        curCat = b.getAttribute('data-filter-cat');
+        $$('[data-filter-cat]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+        applyFilter();
+      });
     });
-
-    fitYear.innerHTML = '<option value="">选择年款</option>';
-    YEARS.forEach(function (y) {
-      var o = document.createElement('option');
-      o.textContent = y;
-      fitYear.appendChild(o);
+    $$('[data-filter-diff]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        curDiff = b.getAttribute('data-filter-diff');
+        $$('[data-filter-diff]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+        applyFilter();
+      });
     });
+    search.addEventListener('input', applyFilter);
+    applyFilter();
+  }
 
+  /* fitment */
+  var fitBrand = $('#fitBrand'), fitModel = $('#fitModel'), fitYear = $('#fitYear'),
+      fitForm = $('#fitForm'), fitResult = $('#fitResult');
+  if (fitBrand) {
+    var YEARS = ['2026', '2025', '2024', '2023', '2022', '2021 及更早'];
+    fitYear.innerHTML = '<option value="">选择年款</option>' + YEARS.map(function (y) { return '<option>' + y + '</option>'; }).join('');
+    fitBrand.addEventListener('change', function () {
+      var models = Object.keys(FITMENT[fitBrand.value] || {});
+      fitModel.innerHTML = '<option value="">选择车系</option>' + models.map(function (m) { return '<option>' + m + '</option>'; }).join('');
+    });
     fitForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (!fitBrand.value || !fitModel.value) {
-        fitResult.innerHTML = '请先选择品牌与车系。';
-        return;
-      }
-      var y = fitYear.value || '2024';
-      fitResult.innerHTML = '<strong>' + fitBrand.value + ' ' + fitModel.value + '（' + y + '）</strong> 适配：205/55 R16 轮胎 · 前轮陶瓷刹车片 · 5W-30 机油。共 12 件配件。';
-      toast('已为你筛选 12 件适配配件');
+      if (!fitBrand.value || !fitModel.value) { fitResult.innerHTML = '请先选择品牌与车系。'; return; }
+      var spec = (FITMENT[fitBrand.value] || {})[fitModel.value];
+      if (!spec) { fitResult.innerHTML = '这个车型暂时没有演示数据，把车型发客服人工核对。'; return; }
+      var y = fitYear.value || '年款未选';
+      fitResult.innerHTML = '<strong>' + fitBrand.value + ' ' + fitModel.value + '（' + y + '）</strong> 常用规格（演示数据，下单前人工复核）：' +
+        '<table><tr><td>轮胎规格</td><td>' + spec[0] + '</td></tr>' +
+        '<tr><td>机油粘度</td><td>' + spec[1] + '</td></tr>' +
+        '<tr><td>雨刮长度</td><td>' + spec[2] + '</td></tr></table>' +
+        '<p style="margin-top:10px">刹车片与滤芯按年款和发动机匹配，<a style="color:#fff;text-decoration:underline" target="_blank" href="' +
+        waLink('你好，我的车是' + fitBrand.value + fitModel.value + ' ' + y + '，想核对刹车片和滤芯适配') + '">发车型给客服核对 →</a></p>';
+      toast('已显示适配规格');
     });
   }
 
-  /* ---------- 滚动淡入 ---------- */
-  var revealTargets = $$('.section-head, .video-card, .chapters, .lesson, .product, .service-item, .fitment-inner, .player-panel');
-  revealTargets.forEach(function (el) { el.classList.add('reveal'); });
-
+  /* reveal */
+  var targets = $$('.section-head, .video-card, .lesson, .product, .service-item, .symptom, .step, .side-card');
+  targets.forEach(function (el) { el.classList.add('reveal'); });
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) {
-          en.target.classList.add('is-in');
-          io.unobserve(en.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    revealTargets.forEach(function (el) { io.observe(el); });
-  } else {
-    revealTargets.forEach(function (el) { el.classList.add('is-in'); });
-  }
-
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
+    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+    targets.forEach(function (el) { io.observe(el); });
+  } else targets.forEach(function (el) { el.classList.add('is-in'); });
 })();
