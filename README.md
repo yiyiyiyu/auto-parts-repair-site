@@ -39,6 +39,7 @@ assets/site.css       样式（含响应式）
 assets/site.js        交互：播放器控制、教程切换、加购、车型联动、滚动入场
 assets/video/         成片与封面
 assets/img/           商品图与教程缩略图
+source/               Blender 工程与构建脚本（见 source/README.md）
 ```
 
 ## 本地预览
@@ -62,6 +63,12 @@ Settings → Pages → Source 选 `Deploy from a branch` → 分支 `main`、目
 - **换轮胎视频中的车辆模型**：来自 `three.js` 示例库的 Ferrari 458 Spider（glTF），仅用于技术演示。**该模型未确认商用授权，正式对外发布前请替换为授权明确的家用车模型。**
 - **换雨刮视频**：风挡场景为程序化建模，不含第三方资产。
 - **品牌名 AUTOLAB、价格、参数**均为占位内容。
+
+## 源码
+
+`source/blender/` 放了两条视频的完整工程：`.blend` 场景、Python 构建脚本、车辆模型、编码脚本。
+场景是代码生成的（几何、动画、机位、字幕全部在 `build3.py` / `build4.py` 里），改参数重跑即可出新版本，
+具体命令见 [source/README.md](source/README.md)。
 
 ## 待补
 
