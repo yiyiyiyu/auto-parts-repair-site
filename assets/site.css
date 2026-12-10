@@ -49,6 +49,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .btn-accent{background:var(--accent);color:#fff;justify-content:center}
 .btn-accent:hover{background:var(--accent-dark)}
 .section{max-width:var(--max);margin:0 auto;padding:84px 32px 10px}
+.section[id],.fitment[id]{scroll-margin-top:76px}
 .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-bottom:36px}
 .section-head h2{font-size:clamp(26px,3.2vw,40px)}
 .section-note{max-width:360px;font-size:14px;color:var(--ink-3)}
@@ -99,9 +100,11 @@ button,select,input,textarea{font:inherit;color:inherit}
 .lesson-thumb{aspect-ratio:4/3;border-radius:var(--radius);position:relative;overflow:hidden;background:linear-gradient(140deg,#24423b,#10231f);display:grid;place-items:center;transition:transform .4s var(--ease)}
 .lesson:hover .lesson-thumb{transform:translateY(-4px)}
 .lesson-thumb img{width:100%;height:100%;object-fit:cover}
-.thumb-guide{font-size:44px;font-weight:800;color:rgba(255,255,255,.16)}
+.thumb-guide{width:84px;height:84px;color:rgba(255,255,255,.85);display:grid;place-items:center}
+.thumb-guide svg{width:100%;height:100%}
 .thumb-play{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.94);color:var(--ink);font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:999px}
-.lesson-tag{font-size:11.5px;color:var(--ink-3);margin:14px 0 4px}
+.lesson-tag{font-size:11.5px;color:var(--ink-3);margin:14px 0 4px;line-height:1.7}
+.lesson-tag span{white-space:nowrap}
 .lesson h3{font-size:16px}
 .lesson-sub{font-size:13px;color:var(--ink-3);margin-top:2px}
 .badge-video,.badge-guide{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
@@ -237,7 +240,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 /* footer */
 .footer{margin-top:96px;border-top:1px solid var(--line);background:var(--paper-2)}
 .footer-inner{max-width:var(--max);margin:0 auto;padding:52px 32px 36px;display:flex;gap:72px;justify-content:space-between;flex-wrap:wrap}
-.footer-brand{display:flex;gap:12px;align-items:flex-start;max-width:340px}
+.footer-brand{display:flex;gap:12px;align-items:flex-start;flex:1 1 320px;max-width:380px}
+.footer-brand>p:first-of-type{white-space:nowrap}
 .footer-brand p{font-size:15px;font-weight:700}
 .footer-brand em{font-size:12px;font-weight:500;color:var(--ink-3)}
 .footer-note{font-size:12.5px;color:var(--ink-3);font-weight:400;margin-top:12px;line-height:1.7}
@@ -270,7 +274,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 
 /* sticky cta + toast */
 .sticky-cta{display:none}
-.toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,24px);background:var(--ink);color:#fff;padding:13px 22px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;transition:all .35s var(--ease);z-index:95;max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;top:78px;transform:translate(-50%,-16px);background:var(--ink);color:#fff;padding:13px 22px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;transition:all .35s var(--ease);z-index:95;max-width:92vw;text-align:center}
 .toast.is-on{opacity:1;transform:translate(-50%,0)}
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
 .reveal.is-in{opacity:1;transform:none}

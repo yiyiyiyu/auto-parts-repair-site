@@ -67,6 +67,7 @@
     video.addEventListener('timeupdate', function () {
       if (!video.duration) return;
       fill.style.width = (video.currentTime / video.duration * 100) + '%';
+      if (track) { track.setAttribute('aria-valuemin', '0'); track.setAttribute('aria-valuemax', String(Math.round(video.duration))); track.setAttribute('aria-valuenow', String(Math.round(video.currentTime))); }
       timeEl.textContent = fmt(video.currentTime) + ' / ' + fmt(video.duration);
       var idx = 0;
       chapters.forEach(function (t, i) { if (video.currentTime >= t - 0.15) idx = i; });
