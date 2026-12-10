@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AUTOLAB 汽配 — 配件买对，维修不难</title>
+<meta name="description" content="AUTOLAB 汽车配件：轮胎、轮毂、刹车片、机油。每一种易损件都配有 3 分钟动画拆装教程，第一次动手也不慌。" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark"></span>
+      <span class="brand-text">AUTOLAB<em>汽配</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#parts">配件</a>
+      <a href="#academy">维修教程</a>
+      <a href="#fitment">适配查询</a>
+      <a href="#service">服务</a>
+    </nav>
+    <div class="nav-right">
+      <a class="nav-ghost" href="#fitment">车型适配</a>
+      <a class="nav-cart" href="#parts">购物车 <span class="cart-dot">2</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot"></span> 汽配 + 维修课堂</p>
+      <h1>配件买对，<br />维修不难</h1>
+      <p class="lede">我们只卖验证过的易损件，并把每一种拆装过程做成 3 分钟动画教程。<br class="br-lg" />第一次换胎，也能一步一步来。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#academy">看换胎教程<span class="arrow">→</span></a>
+        <a class="btn btn-ghost" href="#parts">选购配件</a>
+      </div>
+      <dl class="hero-stats">
+        <div><dt>8<em>年</em></dt><dd>专注易损件</dd></div>
+        <div><dt>32,000<em>+</em></dt><dd>车主选择</dd></div>
+        <div><dt>48<em>h</em></dt><dd>极速发货</dd></div>
+      </dl>
+    </div>
+
+    <div class="hero-media">
+      <div class="video-card" data-video-card>
+        <div class="video-frame">
+          <video id="heroVideo" playsinline preload="metadata"
+                 poster="assets/video/poster.jpg">
+            <source src="assets/video/tire-change.mp4" type="video/mp4" />
+          </video>
+          <button class="play" data-play aria-label="播放教程">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+          </button>
+          <span class="video-time">0:28</span>
+          <div class="video-bar"><span class="video-progress" data-progress></span></div>
+        </div>
+        <div class="video-meta">
+          <div>
+            <p class="video-kicker">NO.01 / 基础维护</p>
+            <h3>更换轮胎：从松螺母到复检扭矩</h3>
+          </div>
+          <span class="video-chip">动画教程</span>
+        </div>
+      </div>
+      <p class="media-note">真实车型三维还原 · 每个动作按实车顺序演示</p>
+    </div>
+  </section>
+
+  <!-- ============ ACADEMY ============ -->
+  <section class="section academy" id="academy">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow"><span class="dot"></span> 维修课堂</p>
+        <h2>看完就能上手</h2>
+      </div>
+      <p class="section-note">把维修手册里最难懂的一页，做成看得懂的动画。</p>
+    </div>
+
+    <div class="academy-grid">
+      <div class="player-panel">
+        <div class="player-frame">
+          <video id="mainVideo" playsinline preload="metadata"
+                 poster="assets/video/poster.jpg">
+            <source src="assets/video/tire-change.mp4" type="video/mp4" />
+          </video>
+          <button class="player-big" data-big-play aria-label="播放">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+          </button>
+        </div>
+        <div class="player-controls">
+          <button class="pc-btn" data-toggle aria-label="播放或暂停">
+            <svg viewBox="0 0 24 24" aria-hidden="true" data-icon><path d="M8 5.5v13l11-6.5z"/></svg>
+          </button>
+          <div class="pc-track" data-track><span class="pc-fill" data-fill></span></div>
+          <span class="pc-time" data-time>0:00 / 0:28</span>
+        </div>
+        <div class="player-caption">
+          <span class="badge-live" id="playerBadge">已上线</span>
+          <p id="playerMeta">换轮胎全流程 · 5 个步骤 · 28 秒</p>
+        </div>
+      </div>
+
+      <aside class="chapters">
+        <p class="chapters-title" id="chaptersTitle">本集分镜</p>
+        <ol id="chapterList"></ol>
+        <div class="chapters-foot">
+          <p>配套工具</p>
+          <div class="tool-tags" id="toolTags"></div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="lesson-grid">
+      <article class="lesson is-live is-now" data-lesson="tire">
+        <div class="lesson-thumb"><img src="assets/img/lesson-tire.jpg" alt="更换轮胎" loading="lazy" /><span class="thumb-play">播放</span></div>
+        <p class="lesson-tag">基础 · 28 秒</p>
+        <h3>更换轮胎</h3>
+        <p class="lesson-sub">先松螺母 · 顶车 · 换胎 · 复检</p>
+      </article>
+      <article class="lesson is-live" data-lesson="wiper">
+        <div class="lesson-thumb"><img src="assets/img/lesson-wiper.jpg" alt="更换雨刮片" loading="lazy" /><span class="thumb-play">播放</span></div>
+        <p class="lesson-tag">日常 · 21 秒</p>
+        <h3>更换雨刮片</h3>
+        <p class="lesson-sub">抬臂 · 拆卡扣 · 装新片 · 试刮</p>
+      </article>
+      <article class="lesson is-soon">
+        <div class="lesson-thumb thumb-3"><span class="thumb-no">03</span></div>
+        <p class="lesson-tag">保养 · 即将上线</p>
+        <h3>更换机油机滤</h3>
+        <p class="lesson-sub">放油 · 换滤 · 加油 · 复位</p>
+      </article>
+      <article class="lesson is-soon">
+        <div class="lesson-thumb thumb-4"><span class="thumb-no">04</span></div>
+        <p class="lesson-tag">制动 · 即将上线</p>
+        <h3>更换刹车片</h3>
+        <p class="lesson-sub">拆卡钳 · 退活塞 · 装片</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ PARTS ============ -->
+  <section class="section parts" id="parts">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow"><span class="dot"></span> 配件</p>
+        <h2>经得起拆开看</h2>
+      </div>
+      <p class="section-note">每一件都标注了适配范围与更换周期，不做模糊描述。</p>
+    </div>
+
+    <div class="product-grid">
+      <article class="product">
+        <div class="product-media"><img src="assets/img/tire.png" alt="全季轮胎" loading="lazy" /></div>
+        <div class="product-body">
+          <p class="product-spec">205/55 R16 · 91V</p>
+          <h3>静音全季轮胎</h3>
+          <p class="product-desc">非对称花纹，湿滑路面制动距离缩短 8%。</p>
+          <div class="product-foot">
+            <span class="price">¥469<em>/ 条</em></span>
+            <button class="add" data-add>加入购物车</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="product">
+        <div class="product-media"><img src="assets/img/rim.png" alt="旋压轮毂" loading="lazy" /></div>
+        <div class="product-body">
+          <p class="product-spec">17×7.5J · 5×114.3</p>
+          <h3>旋压轻量化轮毂</h3>
+          <p class="product-desc">单只 8.1 kg，比铸造轻 22%，动平衡已预调。</p>
+          <div class="product-foot">
+            <span class="price">¥1,180<em>/ 只</em></span>
+            <button class="add" data-add>加入购物车</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="product">
+        <div class="product-media"><img src="assets/img/brake.png" alt="陶瓷刹车片" loading="lazy" /></div>
+        <div class="product-body">
+          <p class="product-spec">前轮一套 · 4 片</p>
+          <h3>低粉尘陶瓷刹车片</h3>
+          <p class="product-desc">工作温度 0–650 ℃，冷车第一脚就有制动力。</p>
+          <div class="product-foot">
+            <span class="price">¥328<em>/ 套</em></span>
+            <button class="add" data-add>加入购物车</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="product">
+        <div class="product-media"><img src="assets/img/oil.png" alt="全合成机油" loading="lazy" /></div>
+        <div class="product-body">
+          <p class="product-spec">5W-30 · SP · 4 L</p>
+          <h3>全合成机油</h3>
+          <p class="product-desc">涡轮增压与直喷发动机适用，换油周期 10,000 km。</p>
+          <div class="product-foot">
+            <span class="price">¥259<em>/ 桶</em></span>
+            <button class="add" data-add>加入购物车</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ FITMENT ============ -->
+  <section class="fitment" id="fitment">
+    <div class="fitment-inner">
+      <div class="fitment-copy">
+        <p class="eyebrow light"><span class="dot"></span> 适配查询</p>
+        <h2>先确认能不能装，再下单。</h2>
+        <p>输入车型，我们按原厂参数匹配轮胎规格、轮毂孔距与刹车片尺寸。<br />拿不准的话，把车架号发给我们，人工帮你核对。</p>
+      </div>
+      <form class="fit-form" id="fitForm">
+        <label>品牌
+          <select id="fitBrand">
+            <option value="">选择品牌</option>
+            <option>大众</option><option>丰田</option><option>本田</option>
+            <option>比亚迪</option><option>特斯拉</option><option>宝马</option>
+          </select>
+        </label>
+        <label>车系
+          <select id="fitModel"><option value="">选择车系</option></select>
+        </label>
+        <label>年款
+          <select id="fitYear"><option value="">选择年款</option></select>
+        </label>
+        <button class="btn btn-accent" type="submit">查询适配配件</button>
+        <p class="fit-result" id="fitResult" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ SERVICE ============ -->
+  <section class="section service" id="service">
+    <div class="service-grid">
+      <div class="service-item">
+        <span class="s-no">01</span>
+        <h3>授权正品</h3>
+        <p>每个批次可查报关与质检报告，假一赔十。</p>
+      </div>
+      <div class="service-item">
+        <span class="s-no">02</span>
+        <h3>48 小时发货</h3>
+        <p>华东仓直发，轮胎轮毂走专线物流，破损包赔。</p>
+      </div>
+      <div class="service-item">
+        <span class="s-no">03</span>
+        <h3>30 天无理由</h3>
+        <p>未装车、不影响二次销售，原路退回。</p>
+      </div>
+      <div class="service-item">
+        <span class="s-no">04</span>
+        <h3>一对一指导</h3>
+        <p>微信视频连线，师傅看着你动手，拧到扭矩为止。</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark"></span>
+      <p>AUTOLAB 汽配<br /><em>配件 · 教程 · 技术支持</em></p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>选购</h4>
+        <a href="#parts">轮胎</a><a href="#parts">轮毂</a><a href="#parts">制动</a><a href="#parts">油液</a>
+      </div>
+      <div>
+        <h4>学习</h4>
+        <a href="#academy">换胎教程</a><a href="#academy">保养周期</a><a href="#academy">工具清单</a>
+      </div>
+      <div>
+        <h4>支持</h4>
+        <a href="#fitment">适配查询</a><a href="#service">退换政策</a><a href="#service">联系客服</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 AUTOLAB 汽配</span>
+    <span>本页为演示站点 · 视频由 Blender 渲染</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+<script src="assets/site.js"></script>
+</body>
+</html>
